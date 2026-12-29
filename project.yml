@@ -32,13 +32,12 @@ targets:
     sources:
       - SafariExtension/SafariWebExtensionHandler.swift
       - SafariExtension/Resources
+    info:
+      path: SafariExtension/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.com.example.FlipperHub.SafariExtension
-        INFOPLIST_KEY_CFBundleDisplayName: Flipper Hub Extension
-        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.Safari.web-extension
-        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).SafariWebExtensionHandler"
-        GENERATE_INFOPLIST_FILE: YES
+        GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         TARGETED_DEVICE_FAMILY: "2"
