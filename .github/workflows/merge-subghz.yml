@@ -1,0 +1,48 @@
+name: Build merged Sub-GHz collection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout RocketGod collection
+        uses: actions/checkout@v4
+        with:
+          repository: RocketGod-git/Flipper_Zero
+          ref: main
+          path: rocketgod
+          sparse-checkout: subghz
+          sparse-checkout-cone-mode: true
+
+      - name: Checkout UberGuidoZ collection
+        uses: actions/checkout@v4
+        with:
+          repository: UberGuidoZ/Flipper
+          ref: main
+          path: uberguidoz
+          sparse-checkout: Sub-GHz
+          sparse-checkout-cone-mode: true
+
+      - name: Merge collections (UberGuidoZ wins duplicates)
+        run: |
+          mkdir -p Sub-GHz
+          cp -a rocketgod/subghz/. Sub-GHz/
+          cp -a uberguidoz/Sub-GHz/. Sub-GHz/
+
+      - name: Create ZIP
+        run: |
+          echo "Merged files: $(find Sub-GHz -type f | wc -l)"
+          zip -qr Sub-GHz-Merged.zip Sub-GHz
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sub-GHz-Merged
+          path: Sub-GHz-Merged.zip
+          if-no-files-found: error
+          retention-days: 7
