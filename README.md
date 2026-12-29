@@ -15,9 +15,11 @@ An iPad companion app and Safari Web Extension prototype for Flipper Zero workfl
 ## Repository layout
 
 - `FlipperHub/` — SwiftUI companion app.
-- `SafariExtension/` — Safari Web Extension resources and native message handler.
+- `SafariExtension/SafariWebExtensionHandler.swift` — native Safari extension message handler.
+- `SafariExtension/Resources/` — Safari extension manifest and JavaScript resources.
 - `project.yml` — XcodeGen project definition.
-- `codemagic.yaml` — starting point for a cloud macOS build.
+- `codemagic.yaml` — unsigned cloud-build workflow for Codemagic.
+- `.github/workflows/ios-build.yml` — unsigned macOS build check on GitHub Actions.
 
 ## Current implementation status
 
@@ -25,24 +27,31 @@ An iPad companion app and Safari Web Extension prototype for Flipper Zero workfl
 |---|---|
 | SwiftUI home screen | Basic prototype |
 | Disconnected notice and data-cable hint | Included |
-| Safari extension files | Starter scaffold |
+| Safari extension resource structure | Added |
+| Native message handler | Stub only |
 | Web Serial API compatibility | Not implemented |
 | Native USB/serial transport | Not implemented |
 | Momentum updater integration | Not tested |
 | Bulk file manager | Planned |
 
-## Build requirements
+## Build and validation
 
-A macOS build environment with Xcode is required. The project is configured for XcodeGen:
+The project uses XcodeGen. On a Mac with Xcode installed:
 
 ```sh
 brew install xcodegen
 xcodegen generate
+xcodebuild build -project FlipperHub.xcodeproj -scheme FlipperHub \
+  -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
 ```
 
-Then open `FlipperHub.xcodeproj` in Xcode, configure signing with your own Apple Developer team, and build for an iPad.
+GitHub Actions runs this unsigned build automatically when changes are pushed to `main` or a pull request targets `main`. The resulting app is a build artifact for inspection; it is not installable on an iPad until it is signed.
 
-The Codemagic workflow is only a starting configuration. Before TestFlight distribution, configure the correct bundle identifiers, Apple Developer signing, and App Store Connect integration in Codemagic.
+Codemagic is also configured for the same unsigned build. Import this repository into Codemagic and select the `ios-debug-build` workflow. No Apple signing credentials are needed for this compile-only check.
+
+## TestFlight is a separate step
+
+Before TestFlight distribution, configure the correct bundle identifiers, Apple Developer signing, and an App Store Connect integration in Codemagic. Apple requires a signed distribution build for TestFlight; an unsigned CI build cannot be installed on a device. The app record and signing setup are not configured by this repository.
 
 ## Important technical notes
 
