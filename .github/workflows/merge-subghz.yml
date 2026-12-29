@@ -10,7 +10,7 @@ jobs:
   merge:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout RocketGod collection
+      - name: Download RocketGod Sub-GHz folder
         uses: actions/checkout@v4
         with:
           repository: RocketGod-git/Flipper_Zero
@@ -19,7 +19,7 @@ jobs:
           sparse-checkout: subghz
           sparse-checkout-cone-mode: true
 
-      - name: Checkout UberGuidoZ collection
+      - name: Download UberGuidoZ Sub-GHz folder
         uses: actions/checkout@v4
         with:
           repository: UberGuidoZ/Flipper
@@ -28,16 +28,49 @@ jobs:
           sparse-checkout: Sub-GHz
           sparse-checkout-cone-mode: true
 
-      - name: Merge collections (UberGuidoZ wins duplicates)
+      - name: Merge BOTH complete folders
+        shell: bash
         run: |
+          set -euo pipefail
+
+          test -d rocketgod/subghz
+          test -d uberguidoz/Sub-GHz
+
           mkdir -p Sub-GHz
+
+          # Record the relative file paths in each source before merging.
+          (cd rocketgod/subghz && find . -type f -printf '%P\\n' | sort) > rocketgod-files.txt
+          (cd uberguidoz/Sub-GHz && find . -type f -printf '%P\\n' | sort) > uberguidoz-files.txt
+
+          rocket_count=$(wc -l < rocketgod-files.txt)
+          uber_count=$(wc -l < uberguidoz-files.txt)
+          duplicate_count=$(comm -12 rocketgod-files.txt uberguidoz-files.txt | wc -l)
+
+          # Copy every file and directory from RocketGod first.
+          # Then copy every file and directory from UberGuidoZ over it.
+          # This adds files unique to either source and overwrites only
+          # same-relative-path files with the UberGuidoZ version.
           cp -a rocketgod/subghz/. Sub-GHz/
           cp -a uberguidoz/Sub-GHz/. Sub-GHz/
 
+          merged_count=$(find Sub-GHz -type f | wc -l)
+
+          echo "RocketGod source files: $rocket_count"
+          echo "UberGuidoZ source files: $uber_count"
+          echo "Matching relative file paths (UberGuidoZ replaces these): $duplicate_count"
+          echo "Files in merged result: $merged_count"
+
+          # Save a readable merge report alongside the ZIP.
+          {
+            echo "RocketGod source files: $rocket_count"
+            echo "UberGuidoZ source files: $uber_count"
+            echo "Matching relative file paths: $duplicate_count"
+            echo "Merged result files: $merged_count"
+            echo "Merge rule: all files from both sources are included; UberGuidoZ wins same-path conflicts."
+          } > MERGE-REPORT.txt
+
       - name: Create ZIP
-        run: |
-          echo "Merged files: $(find Sub-GHz -type f | wc -l)"
-          zip -qr Sub-GHz-Merged.zip Sub-GHz
+        run: zip -qr Sub-GHz-Merged.zip Sub-GHz MERGE-REPORT.txt
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
