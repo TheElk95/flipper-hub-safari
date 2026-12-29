@@ -1,0 +1,29 @@
+workflows:
+  ios-testflight:
+    name: Flipper Hub iOS and Safari Extension
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: FlipperHub.xcodeproj
+        XCODE_SCHEME: FlipperHub
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: au.com.example.FlipperHub
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Archive app
+        script: |
+          xcodebuild archive -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/FlipperHub.xcarchive" CODE_SIGN_STYLE=Automatic
+    artifacts:
+      - $CM_BUILD_DIR/FlipperHub.xcarchive
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
