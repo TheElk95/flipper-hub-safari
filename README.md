@@ -1,20 +1,60 @@
-# Flipper Hub Safari scaffold 0.2.0
+# Flipper Hub
 
-This is a cloud-build-ready **starter scaffold**, not a working USB updater.
+An iPad companion app and Safari Web Extension prototype for Flipper Zero workflows.
 
-## Included
-- SwiftUI iPad companion app
-- Safari Web Extension target and native message handler
-- Manifest V3 JSON, content script and background script
-- XcodeGen `project.yml`
-- Codemagic `codemagic.yaml`
+> **Status: early scaffold.** This repository is not yet a working Flipper USB connection, Web Serial replacement, or Momentum firmware updater. The native USB/serial transport and the complete Safari page-to-app bridge still need implementation and device testing.
 
-## Current limitations
-The native handler deliberately returns `NOT_IMPLEMENTED`. No USB serial driver or Web Serial polyfill is included. Direct Flipper USB communication on this iPad must be validated before implementing transport. This scaffold must not be described as a functioning Momentum updater.
+## Project goals
 
-## Build
-The project definition uses XcodeGen. A macOS cloud builder must install XcodeGen, run `xcodegen generate`, then archive the `FlipperHub` scheme. The Codemagic workflow is a starting point and requires signing and App Store Connect integration configured in Codemagic.
+- Provide a simple Flipper-focused home screen with useful firmware and tool links.
+- Show a clear **Flipper not connected** state.
+- Remind users that a **USB-C data cable** is required; charge-only cables will not work.
+- Add a Safari extension that can eventually adapt the Momentum updater's Web Serial calls through a native iPad app.
+- Add a bulk file manager in a later milestone.
 
-Replace both placeholder bundle IDs (`au.com.example.FlipperHub` and `au.com.example.FlipperHub.SafariExtension`) with identifiers registered to your Apple Developer team. Keep signing credentials out of GitHub.
+## Repository layout
 
-After installation, enable the extension in iPad Settings → Apps → Safari → Extensions and grant access to `momentum-fw.dev`.
+- `FlipperHub/` — SwiftUI companion app.
+- `SafariExtension/` — Safari Web Extension resources and native message handler.
+- `project.yml` — XcodeGen project definition.
+- `codemagic.yaml` — starting point for a cloud macOS build.
+
+## Current implementation status
+
+| Area | Status |
+|---|---|
+| SwiftUI home screen | Basic prototype |
+| Disconnected notice and data-cable hint | Included |
+| Safari extension files | Starter scaffold |
+| Web Serial API compatibility | Not implemented |
+| Native USB/serial transport | Not implemented |
+| Momentum updater integration | Not tested |
+| Bulk file manager | Planned |
+
+## Build requirements
+
+A macOS build environment with Xcode is required. The project is configured for XcodeGen:
+
+```sh
+brew install xcodegen
+xcodegen generate
+```
+
+Then open `FlipperHub.xcodeproj` in Xcode, configure signing with your own Apple Developer team, and build for an iPad.
+
+The Codemagic workflow is only a starting configuration. Before TestFlight distribution, configure the correct bundle identifiers, Apple Developer signing, and App Store Connect integration in Codemagic.
+
+## Important technical notes
+
+- The app must not claim the Flipper is connected until a real transport connection has been established.
+- The extension scaffold must not report a successful serial connection while transport is unimplemented.
+- Direct USB communication must be validated on the target iPad hardware before selecting a USB implementation.
+- Keep Apple signing certificates, API keys, and provisioning credentials out of this repository.
+
+## Useful links
+
+- [Momentum Firmware](https://momentum-fw.dev/)
+- [Momentum Updater](https://momentum-fw.dev/update)
+- [Flipper Lab](https://lab.flipper.net/)
+- [Flipper Zero](https://flipperzero.one/)
+- [qFlipper source](https://github.com/flipperdevices/qFlipper)
