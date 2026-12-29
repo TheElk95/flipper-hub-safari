@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Flipper Hub",
+  "version": "0.1.0",
+  "description": "Prototype Safari companion for Flipper Hub and the Momentum updater.",
+  "permissions": ["nativeMessaging"],
+  "host_permissions": ["https://momentum-fw.dev/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://momentum-fw.dev/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  }
+}
