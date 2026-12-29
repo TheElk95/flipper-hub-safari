@@ -1,0 +1,23 @@
+{
+  "manifest_version": 2,
+  "name": "Flipper Hub",
+  "version": "0.1.0",
+  "description": "Prototype bridge for Flipper Hub and the Momentum updater.",
+  "permissions": ["nativeMessaging", "https://momentum-fw.dev/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://momentum-fw.dev/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "browser_specific_settings": {
+    "safari": {
+      "strict_min_version": "15.0"
+    }
+  }
+}
