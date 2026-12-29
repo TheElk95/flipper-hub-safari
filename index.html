@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101311">
+<title>Momentum Mobile Updater</title>
+<style>
+:root{color-scheme:dark;--bg:#101311;--panel:#191f1b;--panel2:#202923;--line:#303b33;--text:#eef5ef;--muted:#a3b0a5;--green:#a6f36b;--green2:#c6ff9a;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -150px,#26372b 0,transparent 70%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:28px 18px 56px}
+header{display:flex;align-items:center;gap:12px;margin:10px 0 34px}.logo{width:42px;height:42px;border-radius:13px;background:var(--green);color:#15200f;display:grid;place-items:center;font-size:23px;font-weight:900}header strong{font-size:17px;letter-spacing:.2px}header small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;letter-spacing:-1.6px;margin:0 0 12px}h1 span{color:var(--green)}
+.lead{color:var(--muted);max-width:560px;margin:0 0 26px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:20px;margin:18px 0}
+.card h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin:16px 0}.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 12px #ffd27a66}
+select{width:100%;background:#111713;border:1px solid var(--line);color:var(--text);padding:14px;border-radius:12px;font:inherit;margin:5px 0 14px}
+button,.button{display:flex;justify-content:center;align-items:center;width:100%;border:0;border-radius:13px;padding:15px 18px;background:var(--green);color:#14200e;font:700 15px inherit;text-decoration:none;cursor:pointer;min-height:50px}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#29352c;color:var(--text);border:1px solid #3b4a3e;margin-top:10px}
+.note{font-size:12px;color:var(--muted);margin:14px 0 0}.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#30291b;border-radius:0 10px 10px 0;color:#e8d8b8;font-size:13px;margin-top:15px}
+.release{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.release:first-child{border-top:0}.release b{display:block}.release small{color:var(--muted)}.release a{color:var(--green2);white-space:nowrap;font-size:13px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:28px 0}a{color:var(--green2)}
+#message{font-size:13px;color:var(--muted);min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">M</div><div><strong>Momentum Mobile Updater</strong><small>Unofficial community interface</small></div></header>
+<h1>Update your <span>Flipper.</span></h1>
+<p class="lead">Choose a Momentum release and hand the firmware package to the official Flipper mobile app for installation.</p>
+<section class="card">
+<h2>Firmware installer</h2>
+<p class="sub">Stable Momentum releases · fetched from the official GitHub release feed</p>
+<div class="status"><span class="dot"></span><span id="status">Loading available releases…</span></div>
+<label for="release">Select firmware version</label>
+<select id="release" disabled><option>Loading…</option></select>
+<a id="install" class="button" href="#" aria-disabled="true">Open in Flipper App</a>
+<a id="download" class="button secondary" href="#" aria-disabled="true">Download firmware package (.tgz)</a>
+<p id="message" aria-live="polite"></p>
+<div class="notice">The Flipper Mobile App must be installed, open and paired with your Flipper Zero. The app performs the actual device connection and update; this webpage does not access USB itself.</div>
+</section>
+<section class="card">
+<h2>Recent releases</h2>
+<p class="sub">Choose a release above, or open its official release notes.</p>
+<div id="recent">Fetching releases…</div>
+</section>
+<section class="card">
+<h2>How installation works</h2>
+<ol class="sub" style="padding-left:20px;line-height:1.8">
+<li>Pair your Flipper Zero in the official Flipper mobile app.</li>
+<li>Choose a Momentum release above.</li>
+<li>Tap <b>Open in Flipper App</b> and accept the prompt.</li>
+<li>Confirm the update in the app and keep the Flipper connected.</li>
+</ol>
+<a href="https://momentum-fw.dev/wiki/Installation">Read Momentum's official installation instructions ↗</a>
+</section>
+<footer>Not affiliated with or endorsed by Momentum or Flipper Devices.<br>Firmware packages are served by the official Momentum update host.</footer>
+</main>
+<script>
+const API='https://api.github.com/repos/Next-Flip/Momentum-Firmware/releases?per_page=12';
+const UPDATE_HOST='https://up.momentum-fw.dev/builds/firmware/';
+const select=document.getElementById('release'),install=document.getElementById('install'),download=document.getElementById('download');
+let releases=[];
+function packageUrl(tag){return UPDATE_HOST+encodeURIComponent(tag)+'/flipper-z-f7-update-'+encodeURIComponent(tag)+'.tgz'}
+function labUrl(tag){const u=new URL('https://lab.flipper.net/');u.searchParams.set('channel','release-cfw');u.searchParams.set('url',packageUrl(tag));u.searchParams.set('version',tag);return u.toString()}
+function choose(tag){const r=releases.find(x=>x.tag_name===tag);if(!r)return;const pkg=packageUrl(tag);install.href=labUrl(tag);install.setAttribute('aria-disabled','false');download.href=pkg;download.setAttribute('aria-disabled','false');document.getElementById('message').textContent='Selected '+tag+'. The install link opens Flipper Lab / the Flipper mobile app.'}
+async function load(){try{const res=await fetch(API,{headers:{Accept:'application/vnd.github+json'}});if(!res.ok)throw new Error('GitHub returned '+res.status);releases=await res.json();if(!Array.isArray(releases)||!releases.length)throw new Error('No releases found');select.innerHTML='';for(const r of releases){const o=document.createElement('option');o.value=r.tag_name;o.textContent=r.tag_name+(r.prerelease?' · prerelease':'');select.append(o)}select.disabled=false;document.getElementById('status').textContent=releases.length+' releases loaded';choose(select.value);document.getElementById('recent').innerHTML='';for(const r of releases.slice(0,5)){const row=document.createElement('div');row.className='release';const info=document.createElement('div');const b=document.createElement('b');b.textContent=r.tag_name;const sm=document.createElement('small');sm.textContent=new Date(r.published_at||r.created_at).toLocaleDateString();info.append(b,sm);const a=document.createElement('a');a.href=r.html_url;a.target='_blank';a.rel='noopener';a.textContent='Release notes ↗';row.append(info,a);document.getElementById('recent').append(row)}}catch(e){document.getElementById('status').textContent='Could not load releases';document.getElementById('message').textContent=e.message+' — check your internet connection or open the official releases page.';document.getElementById('recent').innerHTML='<a href="https://github.com/Next-Flip/Momentum-Firmware/releases">Open official Momentum releases ↗</a>';select.innerHTML='<option>Release list unavailable</option>'}}
+select.addEventListener('change',()=>choose(select.value));install.addEventListener('click',e=>{if(install.getAttribute('aria-disabled')==='true')e.preventDefault()});download.addEventListener('click',e=>{if(download.getAttribute('aria-disabled')==='true')e.preventDefault()});load();
+</script>
+</body>
+</html>
