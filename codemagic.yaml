@@ -1,6 +1,6 @@
 workflows:
-  ios-testflight:
-    name: Flipper Hub iOS and Safari Extension
+  ios-debug-build:
+    name: Flipper Hub - unsigned iOS build
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
@@ -8,22 +8,20 @@ workflows:
       vars:
         XCODE_PROJECT: FlipperHub.xcodeproj
         XCODE_SCHEME: FlipperHub
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: au.com.example.FlipperHub
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen
       - name: Generate Xcode project
         script: xcodegen generate
-      - name: Archive app
+      - name: Build for iPad (unsigned)
         script: |
-          xcodebuild archive -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
+          xcodebuild build \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -sdk iphoneos \
+            -configuration Debug \
             -destination 'generic/platform=iOS' \
-            -archivePath "$CM_BUILD_DIR/FlipperHub.xcarchive" CODE_SIGN_STYLE=Automatic
+            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
     artifacts:
-      - $CM_BUILD_DIR/FlipperHub.xcarchive
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
+      - $CM_BUILD_DIR/DerivedData/Build/Products/Debug-iphoneos/FlipperHub.app
