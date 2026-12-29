@@ -1,0 +1,14 @@
+# Xcode / Swift build output
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+
+# Generated XcodeGen project
+FlipperHub.xcodeproj/
+
+# macOS
+.DS_Store
